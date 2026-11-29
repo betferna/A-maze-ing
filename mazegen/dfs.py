@@ -3,7 +3,13 @@
 import random
 from typing import Any
 from utils.cell import Cell
-from mazegen.mazegen_utils import get_42_pattern_cells, add_frontier_dfs, remove_walls, open_corners, braid_pass
+from mazegen.mazegen_utils import (
+    get_42_pattern_cells,
+    add_frontier_dfs,
+    remove_walls,
+    open_corners,
+    braid_pass,
+)
 
 
 def dfs_maze_generate(config: Any) -> list[list[Cell]]:
@@ -11,7 +17,7 @@ def dfs_maze_generate(config: Any) -> list[list[Cell]]:
     With a stack to track visited cells, and it will reach every cell. When all
     cells are visited, it trackback to the entry point.
     """
-    #if config.seed is not None and config.seed >= 0:
+    # if config.seed is not None and config.seed >= 0:
     #    random.seed(config.seed)
 
     width, height = config.width, config.height

@@ -31,7 +31,7 @@ def parse_coord(value: str) -> tuple[int, int]:
     if len(coords) != 2:
         raise ValueError(
             f"Not enough valid input {value}, "
-            f"expect format: x,y are digital numbers(e.g. 20,15)"
+            f"expect format: x, y are digital numbers(e.g. 20, 15)"
         )
     try:
         x: int = int(coords[0])
@@ -39,7 +39,7 @@ def parse_coord(value: str) -> tuple[int, int]:
     except ValueError as e:
         raise ValueError(
             f"Invalid input '{value}', expect format: "
-            f"x,y are digital numbers(e.g. 20,15)"
+            f"x, y are digital numbers(e.g. 20, 15)"
         ) from e
     return x, y
 

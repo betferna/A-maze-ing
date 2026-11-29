@@ -6,21 +6,31 @@ from utils.cell import Cell
 def check_walls(cell: Cell, neighbor: Cell) -> bool:
     """find the walls between two cells"""
     # check north wall
-    if cell.y - neighbor.y == 1 and cell.north is True and neighbor.south is True:
+    if cell.y - neighbor.y == 1 and (
+        cell.north is True and neighbor.south is True
+    ):
         return True
     # check east wall
-    if cell.x - neighbor.x == -1 and cell.east is True and neighbor.west is True:
+    if cell.x - neighbor.x == -1 and (
+        cell.east is True and neighbor.west is True
+    ):
         return True
     # check south wall
-    if cell.y - neighbor.y == -1 and cell.south is True and neighbor.north is True:
+    if cell.y - neighbor.y == -1 and (
+        cell.south is True and neighbor.north is True
+    ):
         return True
     # check west wall
-    if cell.x - neighbor.x == 1 and cell.west is True and neighbor.east is True:
+    if cell.x - neighbor.x == 1 and (
+        cell.west is True and neighbor.east is True
+    ):
         return True
     return False
 
 
-def add_neighbors(cell: Cell, width: int, height: int, grid: list[list[Cell]]) -> list[Cell]:
+def add_neighbors(
+    cell: Cell, width: int, height: int, grid: list[list[Cell]]
+) -> list[Cell]:
     """Adds neighbors of a cell to the frontier list."""
     neighbors: list[Cell] = []
     directions = [(0, -1), (0, 1), (1, 0), (-1, 0)]
@@ -37,20 +47,22 @@ def add_neighbors(cell: Cell, width: int, height: int, grid: list[list[Cell]]) -
 
 def open_corners(grid: list[list[Cell]], width: int, height: int) -> None:
     corners = [
-        (0, 0),
-        (width - 1, 0),
-        (width - 1, height - 1),
-        (0, height - 1)]
+        (0, 0), (width - 1, 0), (width - 1, height - 1), (0, height - 1)
+        ]
     for cx, cy in corners:
         corner_cell: Cell = grid[cy][cx]
-        corner_cell_neighbors: list[Cell] = add_neighbors(corner_cell, width, height, grid)
+        corner_cell_neighbors: list[Cell] = add_neighbors(
+            corner_cell, width, height, grid
+        )
         for neighbor in corner_cell_neighbors:
             remove_walls(corner_cell, neighbor)
 
 
 def num_exits(cell: Cell) -> int:
     """number of exits for a cell"""
-    return sum(not getattr(cell, s) for s in ("north", "east", "south", "west"))
+    return sum(
+        not getattr(cell, s) for s in ("north", "east", "south", "west")
+        )
 
 
 def braid_pass(grid: list[list[Cell]], width: int, height: int) -> None:
@@ -80,17 +92,19 @@ def get_42_pattern_cells(width: int, height: int) -> set[tuple[int, int]]:
     center_x = width // 2 - 3
     center_y = height // 2 - 2
 
-    four = [
-        (0, 0), (0, 1), (0, 2),
-        (1, 2),
-        (2, 2), (2, 3), (2, 4)
-    ]
+    four = [(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 3), (2, 4)]
     two = [
-        (4, 0), (5, 0), (6, 0),
+        (4, 0),
+        (5, 0),
+        (6, 0),
         (6, 1),
-        (4, 2), (5, 2), (6, 2),
+        (4, 2),
+        (5, 2),
+        (6, 2),
         (4, 3),
-        (4, 4), (5, 4), (6, 4)
+        (4, 4),
+        (5, 4),
+        (6, 4),
     ]
 
     for dx, dy in four:
@@ -109,21 +123,23 @@ def remove_walls(current: Cell, neighbor: Cell) -> None:
     dx = neighbor.x - current.x
     dy = neighbor.y - current.y
 
-    if dx == 1:       # Neighbor is East
+    if dx == 1:  # Neighbor is East
         current.east = False
         neighbor.west = False
-    elif dx == -1:    # Neighbor is West
+    elif dx == -1:  # Neighbor is West
         current.west = False
         neighbor.east = False
-    elif dy == 1:     # Neighbor is South
+    elif dy == 1:  # Neighbor is South
         current.south = False
         neighbor.north = False
-    elif dy == -1:    # Neighbor is North
+    elif dy == -1:  # Neighbor is North
         current.north = False
         neighbor.south = False
 
 
-def add_frontier(cell: Cell, width: int, height: int, grid: list[list[Cell]]) -> list[tuple[Cell, Cell]]:
+def add_frontier(
+    cell: Cell, width: int, height: int, grid: list[list[Cell]]
+) -> list[tuple[Cell, Cell]]:
     """Adds unvisited neighbors of a cell to the frontier list."""
     frontier: list[tuple[Cell, Cell]] = []
 
@@ -137,7 +153,9 @@ def add_frontier(cell: Cell, width: int, height: int, grid: list[list[Cell]]) ->
     return frontier
 
 
-def add_frontier_dfs(cell: Cell, width: int, height: int, grid: list[list[Cell]]) -> list[Cell]:
+def add_frontier_dfs(
+    cell: Cell, width: int, height: int, grid: list[list[Cell]]
+) -> list[Cell]:
     """Adds unvisited neighbors of a cell to the frontier list."""
     frontier: list[Cell] = []
     directions = [(0, -1), (0, 1), (1, 0), (-1, 0)]

@@ -2,14 +2,16 @@
 import random
 from typing import Any
 from utils.cell import Cell
-from mazegen.mazegen_utils import get_42_pattern_cells, add_frontier, remove_walls, open_corners, braid_pass
+from mazegen.mazegen_utils import (
+    get_42_pattern_cells,
+    add_frontier,
+    remove_walls,
+    open_corners,
+    braid_pass,
+)
 
 
 def generate_prim_maze(config: Any) -> list[list[Cell]]:
-    # Set seed for random generation if specified and valid
-    #if config.seed is not None and config.seed >= 0:
-    #    random.seed(config.seed)
-
     width, height = config.width, config.height
 
     # 1. Initialize grid using your existing Cell class
