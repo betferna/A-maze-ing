@@ -125,9 +125,13 @@ class MazeVisualizer:
 
     def _draw_endpoints(self) -> None:
         ex, ey = self.config.entry
-        self.draw_rect(ex * CELL + 4, ey * CELL + 4, CELL - 8, CELL - 8, COLOR_ENTRY)
+        self.draw_rect(
+            ex * CELL + 4, ey * CELL + 4, CELL - 8, CELL - 8, COLOR_ENTRY
+        )
         ox, oy = self.config.exit
-        self.draw_rect(ox * CELL + 4, oy * CELL + 4, CELL - 8, CELL - 8, COLOR_EXIT)
+        self.draw_rect(
+            ox * CELL + 4, oy * CELL + 4, CELL - 8, CELL - 8, COLOR_EXIT
+        )
 
     def _present(self) -> None:
         # Push image and HUD labels to X11, then flush pending requests
@@ -153,7 +157,9 @@ class MazeVisualizer:
 
         self._first_render = False
         self.draw_rect(0, 0, self.win_width, self.win_height, COLOR_BG)
-        self.draw_rect(0, self.maze_height, self.win_width, PANEL_HEIGHT, COLOR_PANEL)
+        self.draw_rect(
+            0, self.maze_height, self.win_width, PANEL_HEIGHT, COLOR_PANEL
+        )
         wall = self.wall_colors[self.color_index]
 
         rows = len(self.maze)
