@@ -16,7 +16,6 @@ COLOR_EXIT = 0xFF0000
 COLOR_SPECIAL = 0x808080
 COLOR_PANEL = 0x111111
 
-# X11 keysyms
 KEY_ESC = 65307
 KEY_Q = 113
 KEYS_1 = (49, 65457)
@@ -53,6 +52,8 @@ class MazeVisualizer:
         self.animating_path = False
         self.anim_index = 0
         self.last_step = 0.0
+        self._needs_refresh = False
+        self._first_render = True
 
         self.solution_set = set(self.solution)
 
@@ -70,10 +71,8 @@ class MazeVisualizer:
         (self.data, self.bpp, self.size_line,
          self.fmt) = self.m.mlx_get_data_addr(self.img)
 
-        # Caché de bytes de color para no recalcular en cada frame
         self._color_cache: dict[int, bytes] = {}
 
-        # Events
         self.m.mlx_key_hook(self.win, self.on_key, None)
         self.m.mlx_expose_hook(self.win, self.on_expose, None)
         self.m.mlx_hook(self.win, 33, 0, self.on_close_event, None)
@@ -131,7 +130,7 @@ class MazeVisualizer:
         self.draw_rect(ox * CELL + 4, oy * CELL + 4, CELL - 8, CELL - 8, COLOR_EXIT)
 
     def _present(self) -> None:
-        """Envía la imagen a la ventana y dibuja el menú de texto."""
+        # Push image and HUD labels to X11, then flush pending requests
         self.m.mlx_put_image_to_window(self.ptr, self.win, self.img, 0, 0)
         by = self.maze_height + 5
         put = self.m.mlx_string_put
@@ -141,29 +140,41 @@ class MazeVisualizer:
         put(self.ptr, self.win, 5, by + 50, 0xFFD700, "3. Rotate wall colours")
         put(self.ptr, self.win, 5, by + 65, 0xFF0000, "4. Quit (ESC)")
         put(self.ptr, self.win, 5, by + 80, 0xFF00FF, "5. Animate path")
+        self.m.mlx_do_sync(self.ptr)
+
+    def refresh_pass(self) -> None:
+        if self.closed:
+            return
+        self._present()
 
     def render_maze(self, *args: Any) -> int:
         if self.closed:
             return 0
 
+        self._first_render = False
         self.draw_rect(0, 0, self.win_width, self.win_height, COLOR_BG)
         self.draw_rect(0, self.maze_height, self.win_width, PANEL_HEIGHT, COLOR_PANEL)
         wall = self.wall_colors[self.color_index]
 
+        rows = len(self.maze)
         for y, row in enumerate(self.maze):
             py = y * CELL
+            is_last_row = y == rows - 1
+            cols = len(row)
             for x, cell in enumerate(row):
                 px = x * CELL
+                is_last_col = x == cols - 1
 
                 if getattr(cell, "is_special", False):
                     self.draw_rect(px, py, CELL, CELL, COLOR_SPECIAL)
+                # Avoid drawing shared interior walls twice
                 if cell.north:
                     self.draw_rect(px, py, CELL, 1, wall)
                 if cell.west:
                     self.draw_rect(px, py, 1, CELL, wall)
-                if cell.south:
+                if cell.south and is_last_row:
                     self.draw_rect(px, py + CELL - 1, CELL, 1, wall)
-                if cell.east:
+                if cell.east and is_last_col:
                     self.draw_rect(px + CELL - 1, py, 1, CELL, wall)
 
         if self.show_path_flag and not self.animating_path:
@@ -175,15 +186,26 @@ class MazeVisualizer:
                 self.draw_path_marker(sx, sy)
 
         self._draw_endpoints()
-        self._present()
+        self.refresh_pass()
         return 0
 
     # ----------------------------------------------------------- events
     def on_expose(self, *args: Any) -> None:
-        self.render_maze()
+        self._needs_refresh = True
 
     def loop_hook(self, *args: Any) -> None:
-        if self.closed or not self.animating_path:
+        if self.closed:
+            return
+
+        if self._first_render:
+            self.render_maze()
+            return
+
+        if self._needs_refresh:
+            self._needs_refresh = False
+            self.refresh_pass()
+
+        if not self.animating_path:
             return
 
         now = time.monotonic()
@@ -192,15 +214,15 @@ class MazeVisualizer:
         self.last_step = now
 
         if self.anim_index < len(self.solution):
-            # Dibujo incremental: solo añade el siguiente paso sin redibujar todo
             sx, sy = self.solution[self.anim_index]
             self.draw_path_marker(sx, sy)
             self._draw_endpoints()
             self.anim_index += 1
-            self._present()
+            self.refresh_pass()
         else:
             self.animating_path = False
             self.show_path_flag = True
+            self.refresh_pass()
 
     def on_key(self, keycode: int, *args: Any) -> None:
         if keycode in (KEY_ESC, KEY_Q) + KEYS_4:
@@ -223,15 +245,18 @@ class MazeVisualizer:
                 except Exception as error:
                     print(f"Error regenerating maze: {error}")
             self.render_maze()
+            self._needs_refresh = True
 
         elif keycode in KEYS_2:
             self.animating_path = False
             self.show_path_flag = not self.show_path_flag
             self.render_maze()
+            self._needs_refresh = True
 
         elif keycode in KEYS_3:
             self.color_index = (self.color_index + 1) % len(self.wall_colors)
             self.render_maze()
+            self._needs_refresh = True
 
         elif keycode in KEYS_5:
             self.show_path_flag = False
@@ -240,6 +265,7 @@ class MazeVisualizer:
             self.path_style = (self.path_style + 1) % 4
             self.last_step = 0.0
             self.render_maze()
+            self._needs_refresh = True
 
     def on_close_event(self, *args: Any) -> None:
         self.close()
@@ -252,7 +278,6 @@ class MazeVisualizer:
 
     def start(self) -> None:
         try:
-            self.render_maze()
             self.m.mlx_loop(self.ptr)
         except Exception as error:
             print(f"Error detected: {error}")
