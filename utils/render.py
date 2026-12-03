@@ -9,6 +9,7 @@ from mlx import Mlx
 CELL = 20
 PANEL_HEIGHT = 120
 PANEL_WIDTH = 250
+# colors = Dark grey, white, green, red, grey, black
 COLOR_BG = 0x1E1E1E
 COLOR_WALL = 0xFFFFFF
 COLOR_ENTRY = 0x00FF00
@@ -16,6 +17,7 @@ COLOR_EXIT = 0xFF0000
 COLOR_SPECIAL = 0x808080
 COLOR_PANEL = 0x111111
 
+# Key codes for X11 events
 KEY_ESC = 65307
 KEY_Q = 113
 KEYS_1 = (49, 65457)
@@ -78,6 +80,7 @@ class MazeVisualizer:
         self.m.mlx_hook(self.win, 33, 0, self.on_close_event, None)
         self.m.mlx_loop_hook(self.ptr, self.loop_hook, None)
 
+    # --------------------------------------------------------- colors
     def _get_pixel_bytes(self, color: int) -> bytes:
         pixel = self._color_cache.get(color)
         if pixel is None:
@@ -109,6 +112,7 @@ class MazeVisualizer:
             self.data[start_offset:start_offset + row_len] = row
             start_offset += step
 
+    # keycode 5 diferent path styles, 0-3, for the path marker
     def draw_path_marker(self, x: int, y: int) -> None:
         px, py = x * CELL, y * CELL
         if self.path_style == 0:
@@ -123,6 +127,7 @@ class MazeVisualizer:
             self.draw_rect(px + 8, py + 7, 4, 6, 0x00FF00)
             self.draw_rect(px + 7, py + 8, 6, 4, 0x00FF00)
 
+    # Draw the entry and exit points of the maze
     def _draw_endpoints(self) -> None:
         ex, ey = self.config.entry
         self.draw_rect(
@@ -133,6 +138,9 @@ class MazeVisualizer:
             ox * CELL + 4, oy * CELL + 4, CELL - 8, CELL - 8, COLOR_EXIT
         )
 
+    # New function, drw the menu after image_to_win and calls mlx_sync
+    # This is to avoid the menu being overwritten by the image
+    # and solves the buffer issue in bigger mazes
     def _present(self) -> None:
         # Push image and HUD labels to X11, then flush pending requests
         self.m.mlx_put_image_to_window(self.ptr, self.win, self.img, 0, 0)
@@ -146,11 +154,14 @@ class MazeVisualizer:
         put(self.ptr, self.win, 5, by + 80, 0xFF00FF, "5. Animate path")
         self.m.mlx_do_sync(self.ptr)
 
+    # centralized call to _present
     def refresh_pass(self) -> None:
         if self.closed:
             return
         self._present()
 
+    # main render function, draws the maze
+    # and the path if show_path_flag is True
     def render_maze(self, *args: Any) -> int:
         if self.closed:
             return 0
@@ -195,7 +206,7 @@ class MazeVisualizer:
         self.refresh_pass()
         return 0
 
-    # ----------------------------------------------------------- events
+    # new function, expose, needs_refresh, for buffer lags
     def on_expose(self, *args: Any) -> None:
         self._needs_refresh = True
 
@@ -230,6 +241,7 @@ class MazeVisualizer:
             self.show_path_flag = True
             self.refresh_pass()
 
+    # key events
     def on_key(self, keycode: int, *args: Any) -> None:
         if keycode in (KEY_ESC, KEY_Q) + KEYS_4:
             self.close()
@@ -244,7 +256,7 @@ class MazeVisualizer:
                     t0 = time.monotonic()
                     new_maze, new_solution = self.on_regenerate()
                     t1 = time.monotonic()
-                    print(f"Generado y resuelto en {t1 - t0:.3f}s")
+                    print(f"Generated in {t1 - t0:.3f}s")
                     self.maze = new_maze
                     self.solution = list(new_solution)
                     self.solution_set = set(self.solution)
