@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import random
 from typing import Any
-from utils.cell import Cell
+from mazegen.cell import Cell
 from mazegen.mazegen_utils import (
     get_42_pattern_cells,
     add_frontier,

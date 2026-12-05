@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import random
-from utils.cell import Cell
+from mazegen.cell import Cell
 
 
 def check_walls(cell: Cell, neighbor: Cell) -> bool:

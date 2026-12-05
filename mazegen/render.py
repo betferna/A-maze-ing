@@ -2,7 +2,7 @@
 
 import time
 from typing import Any, Callable
-from utils.cell import Cell
+from mazegen.cell import Cell
 
 from mlx import Mlx
 

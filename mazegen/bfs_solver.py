@@ -17,8 +17,8 @@ Important variables for this algorithm:
 
 from collections import deque
 
-from utils.cell import Cell
-from utils.config_parse import Config
+from mazegen.cell import Cell
+from mazegen.config_parse import Config
 
 
 def add_accessible_neighbors(

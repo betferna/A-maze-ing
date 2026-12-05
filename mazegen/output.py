@@ -3,8 +3,8 @@
 import itertools
 from typing import Final
 
-from utils.cell import Cell
-from utils.config_parse import Config
+from mazegen.cell import Cell
+from mazegen.config_parse import Config
 
 """
 Bit masks wall's direction

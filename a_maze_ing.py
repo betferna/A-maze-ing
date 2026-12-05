@@ -1,14 +1,16 @@
+#!/usr/bin/env python3
+
 import random
 import sys
 
 from typing import Any, List, Tuple
 from mazegen.dfs import dfs_maze_generate
 from mazegen.prim import generate_prim_maze
-from utils.cell import Cell
-from utils import output
-from utils.bfs_solver import bfs_maze_solver
-from utils.config_parse import parse_config
-from utils.render import MazeVisualizer
+from mazegen.cell import Cell
+from mazegen import output
+from mazegen.bfs_solver import bfs_maze_solver
+from mazegen.config_parse import parse_config
+from mazegen.render import MazeVisualizer
 
 is_first_run = True
 

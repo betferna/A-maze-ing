@@ -2,10 +2,10 @@
 
 from mazegen.dfs import dfs_maze_generate
 from mazegen.prim import generate_prim_maze
-from utils.bfs_solver import bfs_maze_solver
-from utils.cell import Cell
-from utils.config_parse import Config, parse_config
-from utils.output import write_output
+from mazegen.bfs_solver import bfs_maze_solver
+from mazegen.cell import Cell
+from mazegen.config_parse import Config, parse_config
+from mazegen.output import write_output
 
 
 def print_maze(
