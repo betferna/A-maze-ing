@@ -144,6 +144,16 @@ To run just write:
 python3 a-maze-ing.py config.txt
 ```
 
+## 2.3 Reusability
+You can write:
+```
+make build 
+```
+A new .whl package will be created in the `dist` directory at the root, which you can export and `unzip` 
+
+This can be used with `a-maze-ing.py` and `config.txt`
+
+
 # 3. Resources
 [Grokking Algorithms: An Illustrated Guide for Programmers and Other Curious People](https://www.manning.com/books/grokking-algorithms)</br>
 I(sliang) will highly recommend this fun and interesting book. The appealing illustration makes the journey of understanding algorithms really fun. Big thanks for student *ekramer* providing this resource.
